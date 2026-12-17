@@ -1,0 +1,50 @@
+{
+  "bytes": 117,
+  "dialect": "postgres",
+  "exit_code": 2,
+  "findings": [
+    {
+      "code": "FC-010",
+      "evidence": "\\! ...",
+      "finding": "psql \\! meta-command runs an arbitrary shell command through the migration client",
+      "line": 1,
+      "name": "shell-escape",
+      "severity": "critical",
+      "statement": 1
+    },
+    {
+      "code": "FC-010",
+      "evidence": "COPY users TO PROGRAM '...",
+      "finding": "COPY ... FROM/TO PROGRAM executes a shell command on the database server (superuser)",
+      "line": 2,
+      "name": "shell-escape",
+      "severity": "critical",
+      "statement": 2
+    }
+  ],
+  "input": "shell-out.sql",
+  "risk": 50,
+  "sha256": "2701aa0eb5615786f55077c1a6f03e8c65f242fede9e37ae9afda3b1d2738683",
+  "skill": "flightcheck",
+  "statements": [
+    {
+      "class": "psql-meta",
+      "index": 1,
+      "line": 1,
+      "lock": "client-side",
+      "objects": "\\!",
+      "verb": "\\!"
+    },
+    {
+      "class": "utility",
+      "index": 2,
+      "line": 2,
+      "lock": "-",
+      "objects": "users",
+      "verb": "COPY"
+    }
+  ],
+  "unreadable_reason": null,
+  "verdict": "NO-GO",
+  "version": "1.0.0"
+}
