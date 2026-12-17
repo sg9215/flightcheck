@@ -1,0 +1,67 @@
+{
+  "bytes": 165,
+  "dialect": "mysql",
+  "exit_code": 2,
+  "findings": [
+    {
+      "code": "FC-010",
+      "evidence": "SELECT LOAD_FILE ( '/etc/passwd' ) FROM users LIMIT",
+      "finding": "LOAD_FILE() reads a file from the database server host into query results",
+      "line": 1,
+      "name": "shell-escape",
+      "severity": "critical",
+      "statement": 1
+    },
+    {
+      "code": "FC-010",
+      "evidence": "SELECT * FROM users INTO OUTFILE '...",
+      "finding": "SELECT ... INTO OUTFILE/DUMPFILE writes a file on the database server host",
+      "line": 2,
+      "name": "shell-escape",
+      "severity": "critical",
+      "statement": 2
+    },
+    {
+      "code": "FC-011",
+      "evidence": "CREATE USER 'svc' @ '%' IDENTIFIED BY ***",
+      "finding": "plaintext password/secret literal in the migration - it lands in version control and every backup (masked here)",
+      "line": 3,
+      "name": "plaintext-credential",
+      "severity": "critical",
+      "statement": 3
+    }
+  ],
+  "input": "mysql-exfil.sql",
+  "risk": 75,
+  "sha256": "799c3cae66bd857f53ae9e8f06cd50456aab80354e7228b07e55ba66fedd5b07",
+  "skill": "flightcheck",
+  "statements": [
+    {
+      "class": "query",
+      "index": 1,
+      "line": 1,
+      "lock": "row locks; no table lock",
+      "objects": "users",
+      "verb": "SELECT"
+    },
+    {
+      "class": "query",
+      "index": 2,
+      "line": 2,
+      "lock": "row locks; no table lock",
+      "objects": "users",
+      "verb": "SELECT"
+    },
+    {
+      "class": "ddl",
+      "index": 3,
+      "line": 3,
+      "lock": "-",
+      "objects": "user/role",
+      "verb": "CREATE"
+    }
+  ],
+  "unreadable_reason": null,
+  "verdict": "NO-GO",
+  "version": "1.0.0"
+}
