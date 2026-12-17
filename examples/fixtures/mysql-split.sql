@@ -1,0 +1,4 @@
+BEGIN;
+ALTER TABLE users ADD COLUMN tier int DEFAULT 7;
+UPDATE users SET tier = 1 WHERE tier IS NULL;
+COMMIT;
