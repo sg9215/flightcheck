@@ -1,0 +1,55 @@
+{
+  "bytes": 214,
+  "dialect": "sqlite",
+  "exit_code": 0,
+  "findings": [],
+  "input": "sqlite-ok.sql",
+  "risk": 0,
+  "sha256": "25dad9b644e6c5629f2cc3db73ea99828679d5df7d55fc7e9f6e3a2c56e69532",
+  "skill": "flightcheck",
+  "statements": [
+    {
+      "class": "txn",
+      "index": 1,
+      "line": 2,
+      "lock": "-",
+      "objects": "",
+      "verb": "BEGIN"
+    },
+    {
+      "class": "ddl",
+      "index": 2,
+      "line": 3,
+      "lock": "-",
+      "objects": "kv",
+      "verb": "CREATE"
+    },
+    {
+      "class": "ddl",
+      "index": 3,
+      "line": 4,
+      "lock": "blocks the single writer while building",
+      "objects": "kv",
+      "verb": "CREATE"
+    },
+    {
+      "class": "dml",
+      "index": 4,
+      "line": 5,
+      "lock": "single writer at a time",
+      "objects": "kv",
+      "verb": "INSERT"
+    },
+    {
+      "class": "txn",
+      "index": 5,
+      "line": 6,
+      "lock": "-",
+      "objects": "",
+      "verb": "COMMIT"
+    }
+  ],
+  "unreadable_reason": null,
+  "verdict": "GO",
+  "version": "1.0.0"
+}
