@@ -1,0 +1,63 @@
+{
+  "bytes": 312,
+  "dialect": "postgres",
+  "exit_code": 0,
+  "findings": [],
+  "input": "clean.sql",
+  "risk": 0,
+  "sha256": "97c474cd8c590eaa87a6459a8154bac7f97f0d20e5150449252cb3201ce906e0",
+  "skill": "flightcheck",
+  "statements": [
+    {
+      "class": "txn",
+      "index": 1,
+      "line": 2,
+      "lock": "-",
+      "objects": "",
+      "verb": "BEGIN"
+    },
+    {
+      "class": "ddl",
+      "index": 2,
+      "line": 3,
+      "lock": "brief locks; concurrent writes OK",
+      "objects": "orders",
+      "verb": "CREATE"
+    },
+    {
+      "class": "ddl",
+      "index": 3,
+      "line": 4,
+      "lock": "ACCESS EXCLUSIVE (most forms) - blocks reads+writes",
+      "objects": "orders",
+      "verb": "ALTER"
+    },
+    {
+      "class": "ddl",
+      "index": 4,
+      "line": 5,
+      "lock": "ACCESS EXCLUSIVE (most forms) - blocks reads+writes",
+      "objects": "orders",
+      "verb": "ALTER"
+    },
+    {
+      "class": "dml",
+      "index": 5,
+      "line": 7,
+      "lock": "row locks under MVCC; no table lock",
+      "objects": "orders",
+      "verb": "INSERT"
+    },
+    {
+      "class": "txn",
+      "index": 6,
+      "line": 8,
+      "lock": "-",
+      "objects": "",
+      "verb": "COMMIT"
+    }
+  ],
+  "unreadable_reason": null,
+  "verdict": "GO",
+  "version": "1.0.0"
+}
