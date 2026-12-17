@@ -1,0 +1,93 @@
+{
+  "bytes": 143,
+  "dialect": "postgres",
+  "exit_code": 2,
+  "findings": [
+    {
+      "code": "FC-001",
+      "evidence": "DELETE FROM sessions",
+      "finding": "DELETE without a top-level WHERE removes every row of sessions",
+      "line": 3,
+      "name": "unconditional-write",
+      "severity": "critical",
+      "statement": 2
+    },
+    {
+      "code": "FC-001",
+      "evidence": "UPDATE users SET flags = 0",
+      "finding": "UPDATE without a top-level WHERE rewrites every row of users",
+      "line": 4,
+      "name": "unconditional-write",
+      "severity": "critical",
+      "statement": 3
+    },
+    {
+      "code": "FC-002",
+      "evidence": "/* ... */ DROP TABLE audit_log",
+      "finding": "DROP TABLE audit_log is irreversible without an up-to-date backup",
+      "line": 2,
+      "name": "irreversible-drop",
+      "severity": "critical",
+      "statement": 1
+    },
+    {
+      "code": "FC-003",
+      "evidence": "TRUNCATE events",
+      "finding": "TRUNCATE discards every row of events - bypasses per-row triggers and cannot be rolled back on most engines",
+      "line": 5,
+      "name": "mass-truncate",
+      "severity": "critical",
+      "statement": 4
+    },
+    {
+      "code": "FC-008",
+      "evidence": "",
+      "finding": "4 executable statements without an explicit BEGIN/COMMIT wrapper - a mid-file failure leaves the schema half-applied (postgres and sqlite would run statement-per-transaction)",
+      "line": 2,
+      "name": "transaction-missing",
+      "severity": "medium",
+      "statement": null
+    }
+  ],
+  "input": "drop-chaos.sql",
+  "risk": 100,
+  "sha256": "324a3844dcc8e27436533a713846f2d5a60cde8401740e79ceacfb86b653b033",
+  "skill": "flightcheck",
+  "statements": [
+    {
+      "class": "ddl",
+      "index": 1,
+      "line": 2,
+      "lock": "ACCESS EXCLUSIVE - blocks reads+writes",
+      "objects": "audit_log",
+      "verb": "DROP"
+    },
+    {
+      "class": "dml",
+      "index": 2,
+      "line": 3,
+      "lock": "row locks under MVCC; no table lock",
+      "objects": "sessions",
+      "verb": "DELETE"
+    },
+    {
+      "class": "dml",
+      "index": 3,
+      "line": 4,
+      "lock": "row locks under MVCC; no table lock",
+      "objects": "users",
+      "verb": "UPDATE"
+    },
+    {
+      "class": "ddl",
+      "index": 4,
+      "line": 5,
+      "lock": "ACCESS EXCLUSIVE - blocks reads+writes",
+      "objects": "events",
+      "verb": "TRUNCATE"
+    }
+  ],
+  "unreadable_reason": null,
+  "verdict": "NO-GO",
+  "version": "1.0.0"
+}

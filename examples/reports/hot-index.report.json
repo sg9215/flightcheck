@@ -1,0 +1,83 @@
+{
+  "bytes": 235,
+  "dialect": "postgres",
+  "exit_code": 1,
+  "findings": [
+    {
+      "code": "FC-004",
+      "evidence": "CREATE INDEX idx_orders_customer ON orders ( customer_id )",
+      "finding": "CREATE INDEX without CONCURRENTLY on orders blocks all writes for the whole build (PostgreSQL takes a SHARE lock for the entire scan)",
+      "line": 3,
+      "name": "lock-holding-index",
+      "severity": "high",
+      "statement": 2
+    },
+    {
+      "code": "FC-005",
+      "evidence": "ALTER TABLE orders ADD COLUMN first_seen ts DEFAULT now ( )",
+      "finding": "ADD COLUMN first_seen with a volatile DEFAULT (function call) forces a full table rewrite on PostgreSQL, even on 11+; add the column nullable, backfill in batches, then set the default",
+      "line": 4,
+      "name": "rewrite-alter",
+      "severity": "high",
+      "statement": 3
+    },
+    {
+      "code": "FC-006",
+      "evidence": "ALTER TABLE orders ADD CONSTRAINT orders_amount_check CHECK ( amount > = 0",
+      "finding": "ADD CHECK constraint scans the whole table under an exclusive lock - stage it with NOT VALID, then VALIDATE CONSTRAINT",
+      "line": 5,
+      "name": "blocking-constraint",
+      "severity": "high",
+      "statement": 4
+    }
+  ],
+  "input": "hot-index.sql",
+  "risk": 30,
+  "sha256": "00f66e56865e60718f5b67cdbfb2211e1cbe11fcb543f3959aabde9c24912eb2",
+  "skill": "flightcheck",
+  "statements": [
+    {
+      "class": "txn",
+      "index": 1,
+      "line": 2,
+      "lock": "-",
+      "objects": "",
+      "verb": "BEGIN"
+    },
+    {
+      "class": "ddl",
+      "index": 2,
+      "line": 3,
+      "lock": "SHARE - blocks writes for the whole build",
+      "objects": "orders",
+      "verb": "CREATE"
+    },
+    {
+      "class": "ddl",
+      "index": 3,
+      "line": 4,
+      "lock": "ACCESS EXCLUSIVE (most forms) - blocks reads+writes",
+      "objects": "orders",
+      "verb": "ALTER"
+    },
+    {
+      "class": "ddl",
+      "index": 4,
+      "line": 5,
+      "lock": "ACCESS EXCLUSIVE (most forms) - blocks reads+writes",
+      "objects": "orders",
+      "verb": "ALTER"
+    },
+    {
+      "class": "txn",
+      "index": 5,
+      "line": 7,
+      "lock": "-",
+      "objects": "",
+      "verb": "COMMIT"
+    }
+  ],
+  "unreadable_reason": null,
+  "verdict": "HOLD",
+  "version": "1.0.0"
+}

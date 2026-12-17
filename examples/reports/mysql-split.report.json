@@ -1,0 +1,66 @@
+{
+  "bytes": 110,
+  "dialect": "mysql",
+  "exit_code": 1,
+  "findings": [
+    {
+      "code": "FC-009",
+      "evidence": "ALTER TABLE users ADD COLUMN tier int DEFAULT 7",
+      "finding": "1 DDL statement(s) inside BEGIN...COMMIT: on MySQL every DDL implicitly commits - the transaction wrapper is an illusion and a later failure cannot roll the DDL back",
+      "line": 2,
+      "name": "implicit-commit-split",
+      "severity": "high",
+      "statement": null
+    },
+    {
+      "code": "FC-005",
+      "evidence": "ALTER TABLE users ADD COLUMN tier int DEFAULT 7",
+      "finding": "ADD COLUMN tier with DEFAULT: constant defaults are fast on PostgreSQL 11+ and MySQL 8.0 (instant), but force a rewrite on older engines - know the target version",
+      "line": 2,
+      "name": "rewrite-alter",
+      "severity": "medium",
+      "statement": 2
+    }
+  ],
+  "input": "mysql-split.sql",
+  "risk": 14,
+  "sha256": "51433fdcbda7b1c96108e0160f02e88309d6fa3363359072b16f557f99221bc7",
+  "skill": "flightcheck",
+  "statements": [
+    {
+      "class": "txn",
+      "index": 1,
+      "line": 1,
+      "lock": "-",
+      "objects": "",
+      "verb": "BEGIN"
+    },
+    {
+      "class": "ddl",
+      "index": 2,
+      "line": 2,
+      "lock": "metadata lock; ALGORITHM=COPY blocks DML",
+      "objects": "users",
+      "verb": "ALTER"
+    },
+    {
+      "class": "dml",
+      "index": 3,
+      "line": 3,
+      "lock": "row locks; no table lock",
+      "objects": "users",
+      "verb": "UPDATE"
+    },
+    {
+      "class": "txn",
+      "index": 4,
+      "line": 4,
+      "lock": "-",
+      "objects": "",
+      "verb": "COMMIT"
+    }
+  ],
+  "unreadable_reason": null,
+  "verdict": "HOLD",
+  "version": "1.0.0"
+}

@@ -1,0 +1,83 @@
+{
+  "bytes": 203,
+  "dialect": "postgres",
+  "exit_code": 1,
+  "findings": [
+    {
+      "code": "FC-005",
+      "evidence": "ALTER TABLE accounts ALTER COLUMN amount_local TYPE numeric ( 18 , 4",
+      "finding": "ALTER ... TYPE changes a column's type: potential full-table rewrite under ACCESS EXCLUSIVE lock (postgres TYPE; mysql MODIFY/CHANGE with ALGORITHM=COPY)",
+      "line": 3,
+      "name": "rewrite-alter",
+      "severity": "high",
+      "statement": 3
+    },
+    {
+      "code": "FC-006",
+      "evidence": "ALTER TABLE accounts ALTER COLUMN amount_local SET NOT NULL",
+      "finding": "SET NOT NULL scans the whole table under lock to prove every row satisfies it - add a validated CHECK constraint first, then flip",
+      "line": 4,
+      "name": "blocking-constraint",
+      "severity": "high",
+      "statement": 4
+    },
+    {
+      "code": "FC-007",
+      "evidence": "ALTER TABLE accounts RENAME COLUMN balance TO amount_local",
+      "finding": "RENAME breaks application code still reading the old name during a rolling deploy - sequence it: add-new, dual-write, backfill, switch reads, drop-old",
+      "line": 2,
+      "name": "sequencing-break",
+      "severity": "medium",
+      "statement": 2
+    }
+  ],
+  "input": "sneaky-rename.sql",
+  "risk": 24,
+  "sha256": "a39e7102a2f3e33c3baf74dc2202eabd8a4ea399c4a3f732b95b018d0cfaaeac",
+  "skill": "flightcheck",
+  "statements": [
+    {
+      "class": "txn",
+      "index": 1,
+      "line": 1,
+      "lock": "-",
+      "objects": "",
+      "verb": "BEGIN"
+    },
+    {
+      "class": "ddl",
+      "index": 2,
+      "line": 2,
+      "lock": "ACCESS EXCLUSIVE (most forms) - blocks reads+writes",
+      "objects": "accounts",
+      "verb": "ALTER"
+    },
+    {
+      "class": "ddl",
+      "index": 3,
+      "line": 3,
+      "lock": "ACCESS EXCLUSIVE (most forms) - blocks reads+writes",
+      "objects": "accounts",
+      "verb": "ALTER"
+    },
+    {
+      "class": "ddl",
+      "index": 4,
+      "line": 4,
+      "lock": "ACCESS EXCLUSIVE (most forms) - blocks reads+writes",
+      "objects": "accounts",
+      "verb": "ALTER"
+    },
+    {
+      "class": "txn",
+      "index": 5,
+      "line": 5,
+      "lock": "-",
+      "objects": "",
+      "verb": "COMMIT"
+    }
+  ],
+  "unreadable_reason": null,
+  "verdict": "HOLD",
+  "version": "1.0.0"
+}

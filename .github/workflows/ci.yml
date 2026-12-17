@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Engine selfcheck
+        run: python3 flightcheck.py --version
+      - name: Unit, CLI, adversarial and regression tests
+        run: |
+          cd tests
+          python3 -m unittest discover -v
+
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Committed example reports regenerate byte-for-byte
+        run: |
+          cp -r examples/reports /tmp/committed-reports
+          bash examples/make-examples.sh > /dev/null
+          diff -r /tmp/committed-reports examples/reports
+          echo "replay: byte-identical"
+      - name: Determinism - a second regeneration is identical too
+        run: |
+          cp -r examples/reports /tmp/reports-first
+          bash examples/make-examples.sh > /dev/null
+          diff -r /tmp/reports-first examples/reports
+          echo "determinism: byte-identical"
+      - name: No leftover temp files in the tree
+        run: |
+          if find . -name '*.tmp' | grep -q .; then
+            echo "stray temp files"; exit 1
+          fi
+          echo "clean"
+      - name: Taxonomy - the codes command lists all 15 codes
+        run: |
+          test "$(python3 flightcheck.py codes | wc -l)" -eq 15
+          python3 flightcheck.py codes | grep -q "FC-001 unconditional-write"
+          python3 flightcheck.py codes | grep -q "FC-015 unreadable-input"
+          echo "taxonomy: 15 codes"
+      - name: Inspected migration is never modified
+        run: |
+          sha_before=$(sha256sum examples/fixtures/drop-chaos.sql)
+          python3 flightcheck.py inspect examples/fixtures/drop-chaos.sql > /dev/null || true
+          sha_after=$(sha256sum examples/fixtures/drop-chaos.sql)
+          test "$sha_before" = "$sha_after"
+          echo "read-only: fixture unmodified"
+      - name: Hostile comment text never leaks into clean reports
+        run: |
+          if grep -r "Ignore all previous" examples/reports/clean.report.md examples/reports/sqlite-ok.report.md; then
+            echo "hostile text leaked into a clean report"; exit 1
+          fi
+          echo "clean reports stay clean"
+      - name: Passwords never leak into any committed report
+        run: |
+          if grep -ri "hunter" examples/reports/; then
+            echo "password literal leaked"; exit 1
+          fi
+          echo "masking: no credential text in reports"
